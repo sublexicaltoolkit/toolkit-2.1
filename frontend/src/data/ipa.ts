@@ -1,5 +1,6 @@
 // IPA <-> Toolkit pronunciation codes, from Appendix 8.1 of toolkit-guide.pdf.
 // The palette shows IPA; searches still use the Toolkit's own codes (e.g. "cat" = k@t).
+// ipa.test.ts checks that every phoneme unit in data/mappings/*.csv has a button here.
 
 export type PaletteSymbol = { ipa: string; code: string; example: string };
 
@@ -16,37 +17,69 @@ export const IPA_VOWELS: PaletteSymbol[] = [
   { ipa: "u", code: "u", example: "compute" },
   { ipa: "ʌ", code: "^", example: "mutt" },
   { ipa: "ə", code: "e", example: "about" },
+  // The Toolkit writes this as 3r; in the mappings "3" is its own unit, always followed by r.
   { ipa: "ɝ", code: "3r", example: "third" },
   { ipa: "aɪ", code: "5", example: "light" },
   { ipa: "aʊ", code: "O", example: "wow" },
   { ipa: "ɔɪ", code: "2", example: "poise" },
 ];
 
-// Only the consonants you can't type on a keyboard; b, d, f, k, s, t... are typed as-is.
 export const IPA_CONSONANTS: PaletteSymbol[] = [
+  { ipa: "p", code: "p", example: "please" },
+  { ipa: "b", code: "b", example: "baby" },
+  { ipa: "t", code: "t", example: "twin" },
+  { ipa: "d", code: "d", example: "dude" },
+  { ipa: "k", code: "k", example: "keep" },
+  { ipa: "ɡ", code: "g", example: "igloo" },
+  { ipa: "f", code: "f", example: "fig" },
+  { ipa: "v", code: "v", example: "very" },
   { ipa: "θ", code: "T", example: "think" },
   { ipa: "ð", code: "D", example: "brother" },
+  { ipa: "s", code: "s", example: "scythe" },
+  { ipa: "z", code: "z", example: "maze" },
   { ipa: "ʃ", code: "S", example: "shell" },
   { ipa: "ʒ", code: "Z", example: "pleasure" },
-  { ipa: "ŋ", code: "N", example: "wing" },
+  { ipa: "h", code: "h", example: "hello" },
   { ipa: "tʃ", code: "C", example: "watch" },
   { ipa: "dʒ", code: "G", example: "juggle" },
+  { ipa: "m", code: "m", example: "money" },
+  { ipa: "n", code: "n", example: "night" },
+  { ipa: "ŋ", code: "N", example: "wing" },
+  { ipa: "l", code: "l", example: "lazy" },
   { ipa: "ɹ", code: "r", example: "reach" },
+  { ipa: "w", code: "w", example: "willow" },
   { ipa: "j", code: "j", example: "you" },
 ];
 
+// Sequences the Toolkit maps to a grapheme as one unit (e.g. x = ks in "annex").
+export const IPA_MULTI_UNITS: PaletteSymbol[] = [
+  { ipa: "ju", code: "ju", example: "abuse" },
+  { ipa: "jʊ", code: "jU", example: "bureau" },
+  { ipa: "jə", code: "je", example: "accusation" },
+  { ipa: "jɝ", code: "j3r", example: "accurate" },
+  { ipa: "nj", code: "nj", example: "lasagna" },
+  { ipa: "ks", code: "ks", example: "annex" },
+  { ipa: "kʃ", code: "kS", example: "anxious" },
+  { ipa: "ɡz", code: "gz", example: "exacerbate" },
+  { ipa: "ɡʒ", code: "gZ", example: "luxurious" },
+  { ipa: "ts", code: "ts", example: "nazi" },
+];
+
+export const ALL_SYMBOLS = [...IPA_VOWELS, ...IPA_CONSONANTS, ...IPA_MULTI_UNITS];
+
 export const SYLLABLE_BREAK = ".";
 
-// Two-character IPA first, so "aɪ" becomes 5 rather than a + 1.
+// Longest IPA first, so "aɪ" becomes 5 rather than a + 1.
 const IPA_TO_CODE: [string, string][] = [
-  ...[...IPA_VOWELS, ...IPA_CONSONANTS]
-    .filter((s) => s.ipa !== s.code)
-    .map((s) => [s.ipa, s.code] as [string, string]),
+  ...ALL_SYMBOLS.filter((s) => s.ipa !== s.code).map(
+    (s) => [s.ipa, s.code] as [string, string],
+  ),
   ...([
     ["ɚ", "3r"],
     ["ɜ", "3r"],
     ["ɒ", "a"],
-    ["ɡ", "g"],
+    ["ʧ", "C"],
+    ["ʤ", "G"],
     ["ˈ", ""],
     ["ˌ", ""],
   ] as [string, string][]),

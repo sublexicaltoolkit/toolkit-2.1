@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   IPA_CONSONANTS,
+  IPA_MULTI_UNITS,
   IPA_VOWELS,
   SYLLABLE_BREAK,
   ipaToToolkit,
@@ -43,7 +44,8 @@ export default function PhonemePalette({ value, onChange }: Props) {
       aria-label={`${s.ipa} as in ${s.example}`}
       onClick={() => insert(s.ipa)}
     >
-      {s.ipa}
+      <span className="ipa-key-symbol">{s.ipa}</span>
+      <span className="ipa-key-code">{s.code}</span>
     </button>
   );
 
@@ -88,6 +90,8 @@ export default function PhonemePalette({ value, onChange }: Props) {
           <div className="ipa-keys">{IPA_VOWELS.map(button)}</div>
           <p className="ipa-group-title">Consonants</p>
           <div className="ipa-keys">{IPA_CONSONANTS.map(button)}</div>
+          <p className="ipa-group-title">Multi-phoneme units</p>
+          <div className="ipa-keys">{IPA_MULTI_UNITS.map(button)}</div>
           <p className="ipa-group-title">Breaks</p>
           <div className="ipa-keys">
             <button
@@ -100,7 +104,8 @@ export default function PhonemePalette({ value, onChange }: Props) {
             </button>
           </div>
           <p className="ipa-hint">
-            Type plain letters (b, d, k, s, t...) as usual. Separate words with commas or new lines.
+            Small letters under each symbol are the Toolkit codes. You can also type IPA or
+            Toolkit codes directly. Separate words with commas or new lines.
           </p>
         </div>
       )}
