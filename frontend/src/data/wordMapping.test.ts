@@ -62,6 +62,17 @@ describe("syllables", () => {
     expect(phonemes(coda)).toEqual(["l"]);
   });
 
+  it("treats the 3 of 3r as the nucleus", () => {
+    const third = parseMapping(
+      { map_PG_phonemes: "T|3|r|d", map_PG_graphemes: "th|i|r|d", map_PG_positions: "wi|sm|sm|wf" },
+      "PG",
+    )!;
+    const { onset, nucleus, coda } = splitOnsetRime(third);
+    expect(phonemes(onset)).toEqual(["T"]);
+    expect(nucleus?.phoneme).toBe("3");
+    expect(phonemes(coda)).toEqual(["r", "d"]);
+  });
+
   it("marks a final E from silent-e graphemes", () => {
     const syllables = splitSyllables(parseMapping(CAPABLE, "PG")!);
     expect(syllables.map(hasFinalE)).toEqual([false, false, true]);
@@ -73,6 +84,7 @@ describe("whichMin", () => {
     const units = parseMapping(HELLO, "PG")!;
     expect(whichMin(units, "PG")).toBe("l+ll");
     expect(whichMin(units, "GP")).toBe("E+e");
+    expect(whichMin(units, "GP", (phoneme) => `/${phoneme}/`)).toBe("/E/+e");
   });
 
   it("is null when no unit has a value", () => {

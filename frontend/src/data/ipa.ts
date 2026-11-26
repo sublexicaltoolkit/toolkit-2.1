@@ -85,6 +85,37 @@ const IPA_TO_CODE: [string, string][] = [
   ] as [string, string][]),
 ].sort((a, b) => b[0].length - a[0].length);
 
+// Toolkit code -> IPA, for showing pronunciations and mapping units on the results page.
+// In the mappings "3r" is split into the units 3 + r, so a lone 3 (or j3) shows as ɜ.
+const CODE_TO_IPA: [string, string][] = [
+  ...ALL_SYMBOLS.map((s) => [s.code, s.ipa] as [string, string]),
+  ["3", "ɜ"] as [string, string],
+  ["j3", "jɜ"] as [string, string],
+].sort((a, b) => b[0].length - a[0].length);
+
+// "k@t" -> "kæt", "T3rd" -> "θɝd", unit "c" -> "ɔ". Unknown characters pass through unchanged.
+// When two sounds would run together into a different one (t + ʃ reads as tʃ, ɔ + ɪ as ɔɪ),
+// a syllable break goes between them: "hatSat" -> "hɑt.ʃɑt".
+export function toolkitToIpa(code: string): string {
+  const parts: [string, string][] = [];
+  let rest = code;
+  while (rest.length > 0) {
+    const hit: [string, string] = CODE_TO_IPA.find(([toolkit]) => rest.startsWith(toolkit)) ?? [
+      rest[0],
+      rest[0],
+    ];
+    parts.push(hit);
+    rest = rest.slice(hit[0].length);
+  }
+  return parts
+    .map(([toolkit, ipa], i) => {
+      const prev = parts[i - 1];
+      const merges = prev && ipaToToolkit(prev[1] + ipa) !== prev[0] + toolkit;
+      return merges ? SYLLABLE_BREAK + ipa : ipa;
+    })
+    .join("");
+}
+
 // "kæt" -> "k@t", "ˈsʌn.ʃaɪn" -> "s^n.S5n". Toolkit codes and plain letters pass through unchanged.
 export function ipaToToolkit(text: string): string {
   let out = "";

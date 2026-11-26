@@ -12,7 +12,8 @@ const CONSONANTS = [
   "r", "s", "S", "t", "v", "w", "z",
 ];
 const ALL_PHONEMES = [...VOWELS, ...CONSONANTS];
-export const VOWEL_SET = new Set(VOWELS);
+// Mapping units split 3r and j3r into 3 / j3 + r, so those count as vowels too.
+export const VOWEL_SET = new Set([...VOWELS, "3", "j3"]);
 
 // Split a pronunciation into map_PG() units: "skul" -> ["s", "k", "u", "l"], "kjut" -> ["k", "ju", "t"].
 // Use phonemes() to count sounds.

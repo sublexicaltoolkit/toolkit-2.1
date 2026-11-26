@@ -4,6 +4,7 @@ import Layout from "../components/Layout";
 import WordBreakdown from "../components/WordBreakdown";
 import { columnParts } from "../data/measureColumns";
 import { GENERAL_VARIABLES, type ResultColumn } from "../data/phonologyMeasures";
+import { toolkitToIpa } from "../data/ipa";
 import { lookupWords, type LookupResult, type WordEntry } from "../data/wordData";
 import "./EnglishToolkit.css";
 
@@ -64,6 +65,11 @@ function headerGroups(columns: ResultColumn[]): HeaderGroup[] {
 
 function csvHeader(column: ResultColumn): string {
   return column.group ? `${column.group} — ${column.header}` : column.header;
+}
+
+// IPA on screen, the Toolkit code on hover.
+function Pronunciation({ code }: { code: string }) {
+  return <span title={`Toolkit code ${code}`}>{toolkitToIpa(code)}</span>;
 }
 
 // Keep only the first listed pronunciation of each word.
@@ -180,10 +186,12 @@ export default function ToolkitResults() {
   const rowCount = tableRows.length;
 
   const downloadCsv = () => {
-    const headers = ["Word", "Pronunciation", ...columns.map(csvHeader)];
+    // Pronunciation keeps the Toolkit code so the file matches the R toolkit's output.
+    const headers = ["Word", "Pronunciation", "Pronunciation (IPA)", ...columns.map(csvHeader)];
     const rows = tableRows.map((row) => [
       row.word,
       row.pronunciation,
+      toolkitToIpa(row.pronunciation),
       ...row.csvValues.map((value) => (value === "—" ? "" : value)),
     ]);
     const csv = [headers, ...rows]
@@ -261,7 +269,7 @@ export default function ToolkitResults() {
                     <tr key={`${row.word}-${row.pronunciation}-${index}`}>
                       <td className="results-word">{row.word}</td>
                       <td className={row.isHomograph ? "results-homograph" : undefined}>
-                        {row.pronunciation}
+                        {row.isHomograph ? row.pronunciation : <Pronunciation code={row.pronunciation} />}
                       </td>
                       {row.values.map((value, columnIndex) => (
                         <td key={columnIndex}>{row.isHomograph ? "—" : value}</td>
@@ -310,7 +318,9 @@ export default function ToolkitResults() {
                     <tr key={`${row.word}-${row.pronunciation}`}>
                       <td>{row.word}</td>
                       <td>{row.number}</td>
-                      <td>{row.pronunciation}</td>
+                      <td>
+                        <Pronunciation code={row.pronunciation} />
+                      </td>
                       {row.values.map((value, columnIndex) => (
                         <td key={columnIndex}>{value}</td>
                       ))}

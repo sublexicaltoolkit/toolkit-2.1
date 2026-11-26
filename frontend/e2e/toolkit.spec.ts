@@ -45,7 +45,7 @@ test("shows consistency values for typed words", async ({ page }) => {
     name: "PG Reading Consistency (Type, Positional)",
   });
   await expect(header).toBeVisible();
-  await expect(resultRow(page, "cat")).toContainText("k@t");
+  await expect(resultRow(page, "cat")).toContainText("kæt");
   // Consistency is shown as a percentage on screen
   await expect(resultRow(page, "cat")).toContainText("87.80%");
   await expect(resultRow(page, "school")).toContainText("56.83%");
@@ -90,7 +90,7 @@ test("puts general variables before toolkit measures", async ({ page }) => {
   ).toBeVisible();
   // street: 6 letters, 5 phonemes (s t r i t)
   const cells = resultRow(page, "street").locator("td");
-  await expect(cells.nth(1)).toHaveText("strit");
+  await expect(cells.nth(1)).toHaveText("stɹit");
   await expect(cells.nth(3)).toHaveText("6");
   await expect(cells.nth(4)).toHaveText("5");
   await expect(cells.nth(5)).toHaveText(/%$/);
@@ -106,9 +106,11 @@ test("downloads the table as CSV", async ({ page }) => {
   const csv = readFileSync(await download.path(), "utf8");
 
   const [header, ...rows] = csv.trim().split("\n");
-  expect(header).toContain('"Word","Pronunciation","General — Whole-Word Frequency"');
+  expect(header).toContain(
+    '"Word","Pronunciation","Pronunciation (IPA)","General — Whole-Word Frequency"',
+  );
   expect(rows).toHaveLength(3);
-  expect(rows[0]).toMatch(/^"cat","k@t","3383","3","3","0\.8780"/);
+  expect(rows[0]).toMatch(/^"cat","k@t","kæt","3383","3","3","0\.8780"/);
 });
 
 test("lists homographs in their own table", async ({ page }) => {
@@ -123,7 +125,7 @@ test("lists homographs in their own table", async ({ page }) => {
 
   const homographs = page.locator(".homograph-table tbody tr");
   await expect(homographs).toHaveCount(2);
-  await expect(homographs.nth(0).locator("td").nth(2)).toHaveText("rEd");
+  await expect(homographs.nth(0).locator("td").nth(2)).toHaveText("ɹɛd");
   await expect(homographs.nth(1).locator("td").nth(1)).toHaveText("2");
 });
 
@@ -134,8 +136,8 @@ test("breaks a word into syllables", async ({ page }) => {
 
   await expect(page.getByText("“Hello” Average Results")).toBeVisible();
   const phonology = page.locator(".breakdown-card", { hasText: "Phonology" }).locator("tbody tr");
-  await expect(phonology.nth(0).locator("td")).toHaveText(["h", "E", "", "", "", ""]);
-  await expect(phonology.nth(1).locator("td")).toHaveText(["l", "o", "", "", "", ""]);
+  await expect(phonology.nth(0).locator("td")).toHaveText(["h", "ɛ", "", "", "", ""]);
+  await expect(phonology.nth(1).locator("td")).toHaveText(["l", "oʊ", "", "", "", ""]);
 
   const calculated = page.locator(".breakdown-calculated");
   await expect(calculated.getByRole("row", { name: /Which Min/ })).toContainText("l+ll");
@@ -147,7 +149,7 @@ test("reads an uploaded CSV and reports missing words", async ({ page }) => {
   await expect(page.locator(".file-name")).toContainText("(5 words)");
   await page.getByRole("button", { name: "View Results" }).click();
 
-  await expect(resultRow(page, "street")).toContainText("strit");
+  await expect(resultRow(page, "street")).toContainText("stɹit");
   await expect(page.locator(".results-table tbody tr")).toHaveCount(4);
   await expect(page.getByText("Not found: qwzx")).toBeVisible();
 });

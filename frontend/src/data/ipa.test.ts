@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Papa from "papaparse";
 import { describe, expect, it } from "vitest";
-import { ALL_SYMBOLS, ipaToToolkit } from "./ipa";
+import { ALL_SYMBOLS, ipaToToolkit, toolkitToIpa } from "./ipa";
 
 const MAPPINGS_DIR = fileURLToPath(new URL("../../../data/mappings/", import.meta.url));
 
@@ -60,5 +60,46 @@ describe("ipaToToolkit", () => {
     ["k@t", "k@t"],
   ])("converts %s", (ipa, code) => {
     expect(ipaToToolkit(ipa)).toBe(code);
+  });
+});
+
+describe("toolkitToIpa", () => {
+  it.each([
+    ["k@t", "kæt"],
+    ["fcrs", "fɔɹs"],
+    ["T3rd", "θɝd"],
+    ["kempjut", "kəmpjut"],
+    ["l5t", "laɪt"],
+    ["c", "ɔ"],
+    ["3", "ɜ"],
+    ["r", "ɹ"],
+    ["j3", "jɜ"],
+    ["kS", "kʃ"],
+    ["crs", "ɔɹs"],
+    ["hatSat", "hɑt.ʃɑt"],
+    ["drc1Nz", "dɹɔ.ɪŋz"],
+    ["waC", "wɑtʃ"],
+  ])("converts %s", (code, ipa) => {
+    expect(toolkitToIpa(code)).toBe(ipa);
+  });
+
+  // Characters that only appear in Toolkit codes, never in the IPA we show.
+  const TOOLKIT_ONLY = /[0-9@^A-Zc]/;
+
+  it.each([...toolkitUnits()].sort())("shows unit %s in IPA", (unit) => {
+    expect(toolkitToIpa(unit)).not.toMatch(TOOLKIT_ONLY);
+  });
+
+  // Converting back must give the same Toolkit code (syllable breaks aside), so no two
+  // pronunciations look the same in IPA.
+  it("round-trips every pronunciation in the word list", () => {
+    const words = Papa.parse<{ spelling: string; pronunciation: string }>(
+      readFileSync(fileURLToPath(new URL("../../../data/wordlist.csv", import.meta.url)), "utf8"),
+      { header: true, skipEmptyLines: true },
+    ).data;
+    const broken = words
+      .filter(({ pronunciation }) => ipaToToolkit(toolkitToIpa(pronunciation)).replaceAll(".", "") !== pronunciation)
+      .map(({ spelling, pronunciation }) => `${spelling} ${pronunciation} -> ${toolkitToIpa(pronunciation)}`);
+    expect(broken).toEqual([]);
   });
 });

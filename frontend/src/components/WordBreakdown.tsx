@@ -1,3 +1,4 @@
+import { toolkitToIpa } from "../data/ipa";
 import type { WordEntry } from "../data/wordData";
 import {
   hasFinalE,
@@ -47,6 +48,12 @@ function formatMeasure(value: number | null | undefined, percent: boolean): stri
 
 function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+// One phoneme cell: IPA on screen, the Toolkit code on hover.
+function Phoneme({ unit }: { unit: MappingUnit | null | undefined }) {
+  if (!unit) return null;
+  return <span title={`Toolkit code ${unit.phoneme}`}>{toolkitToIpa(unit.phoneme)}</span>;
 }
 
 function range(length: number): number[] {
@@ -113,7 +120,7 @@ function ResultsTable({
           <tr>
             <th scope="row">Which Min</th>
             {measures.map((measure) => (
-              <td key={measure.key}>{(units && whichMin(units, measure.key)) ?? "—"}</td>
+              <td key={measure.key}>{(units && whichMin(units, measure.key, toolkitToIpa)) ?? "—"}</td>
             ))}
           </tr>
         )}
@@ -143,7 +150,7 @@ function StandardGrids({ syllables }: { syllables: MappingUnit[][] }) {
               <tr key={row}>
                 <th scope="row">Syllable {row + 1}</th>
                 {columns.map((column) => (
-                  <td key={column}>{syllables[row]?.[column]?.phoneme ?? ""}</td>
+                  <td key={column}><Phoneme unit={syllables[row]?.[column]} /></td>
                 ))}
               </tr>
             ))}
@@ -213,11 +220,11 @@ function OnsetRimeGrids({ syllables }: { syllables: MappingUnit[][] }) {
               <tr key={row}>
                 <th scope="row">Syllable {row + 1}</th>
                 {onsets.map((index) => (
-                  <td key={`onset-${index}`}>{split[row]?.onset[index]?.phoneme ?? ""}</td>
+                  <td key={`onset-${index}`}><Phoneme unit={split[row]?.onset[index]} /></td>
                 ))}
-                <td className="breakdown-rime-start">{split[row]?.nucleus?.phoneme ?? ""}</td>
+                <td className="breakdown-rime-start"><Phoneme unit={split[row]?.nucleus} /></td>
                 {codas.map((index) => (
-                  <td key={`coda-${index}`}>{split[row]?.coda[index]?.phoneme ?? ""}</td>
+                  <td key={`coda-${index}`}><Phoneme unit={split[row]?.coda[index]} /></td>
                 ))}
               </tr>
             ))}
@@ -282,7 +289,7 @@ export default function WordBreakdown({
                   >
                     {entries.map((option, index) => (
                       <option key={`${option.spelling}-${option.pronunciation}`} value={index}>
-                        {option.spelling} /{option.pronunciation}/
+                        {option.spelling} /{toolkitToIpa(option.pronunciation)}/
                       </option>
                     ))}
                   </select>
@@ -311,7 +318,7 @@ export default function WordBreakdown({
 
       {entry.mapping.PG === null ? (
         <p className="results-not-found">
-          The toolkit could not map “{entry.spelling}” /{entry.pronunciation}/ into units, so
+          The toolkit could not map “{entry.spelling}” /{toolkitToIpa(entry.pronunciation)}/ into units, so
           there is no syllable breakdown for it.
         </p>
       ) : sortByOnsetRime ? (

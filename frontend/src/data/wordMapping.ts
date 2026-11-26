@@ -74,13 +74,17 @@ export function splitOnsetRime(syllable: MappingUnit[]): {
 }
 
 /** The unit with the lowest value, written "phoneme+grapheme" (first one on ties). */
-export function whichMin(units: MappingUnit[], key: UnitValue): string | null {
+export function whichMin(
+  units: MappingUnit[],
+  key: UnitValue,
+  formatPhoneme: (phoneme: string) => string = (phoneme) => phoneme,
+): string | null {
   let min: MappingUnit | null = null;
   for (const unit of units) {
     const value = unit[key];
     if (value !== null && (min === null || value < (min[key] as number))) min = unit;
   }
-  return min ? `${min.phoneme}+${min.grapheme}` : null;
+  return min ? `${formatPhoneme(min.phoneme)}+${min.grapheme}` : null;
 }
 
 /** Split-digraph and silent-e graphemes (a_e, _e, _el) mark a final E. */
